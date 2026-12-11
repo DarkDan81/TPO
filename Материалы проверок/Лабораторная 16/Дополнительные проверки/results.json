@@ -1,0 +1,1015 @@
+{
+  "date": "11.12.2026",
+  "environment": {
+    "browser": "139.0.7258.5",
+    "os": "Windows",
+    "ui": "https://127.0.0.1:5173",
+    "api": "http://127.0.0.1:8080"
+  },
+  "fixtures": [
+    {
+      "id": 84,
+      "title": "DEC16 Match A",
+      "categoryId": 44,
+      "keywords": [
+        "dec16-common"
+      ]
+    },
+    {
+      "id": 86,
+      "title": "DEC16 Match B",
+      "categoryId": 45,
+      "keywords": [
+        "dec16-common"
+      ]
+    },
+    {
+      "id": 88,
+      "title": "DEC16 Other",
+      "categoryId": 44,
+      "keywords": [
+        "dec16-other"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "ADD16-01",
+      "name": "Регистрация через веб форму",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /register; заполнить отдельный логин, имя, email example.test, пароль и подтверждение; отправить.",
+      "expected": "HTTP 201, вход и переход на главную.",
+      "actual": "{\"http\":201,\"url\":\"https://127.0.0.1:5173/\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-01.png"
+    },
+    {
+      "id": "ADD16-02",
+      "name": "Вход по email зарегистрированного пользователя",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "POST /users/login: email нового пользователя и верный пароль.",
+      "expected": "HTTP 200, выдан токен.",
+      "actual": "{\"status\":200,\"body\":{\"accessToken\":\"[СКРЫТО]\",\"username\":\"lab16_dec11_1796993705667\",\"email\":\"lab16_dec11_1796993705667@example.test\"}}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-03",
+      "name": "Повторная регистрация того же логина",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Повторить POST /users/register с теми же логином и email.",
+      "expected": "HTTP 409, дубликат не создаётся.",
+      "actual": "{\"status\":409,\"body\":\"Username 'lab16_dec11_1796993705667' is already taken.\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-04",
+      "name": "Запрос восстановления для своего email",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "POST /users/recover-request с собственным учебным email.",
+      "expected": "HTTP 200, ответ без токена и раскрытия существования пользователя.",
+      "actual": "{\"status\":200,\"body\":{\"success\":true}}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-05",
+      "name": "Запрос восстановления для неизвестного email",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "POST /users/recover-request с несуществующим example.test email.",
+      "expected": "HTTP 200, такое же нейтральное сообщение.",
+      "actual": "{\"status\":200,\"body\":{\"success\":true}}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-06",
+      "name": "Сброс с недействительным токеном",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "POST /users/recover-reset со своим email и заведомо неверным токеном.",
+      "expected": "HTTP 400, пароль не изменён.",
+      "actual": "{\"status\":400,\"body\":{\"UNKNOWN\":[\"Invalid token\"],\"fingerprint\":\"\",\"fingerprintBack\":\"e97b6b37335cc1087e44d146d8e74e602c446fd34b47a6b7f6347801745b761a\",\"signatureValid\":false}}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-07",
+      "name": "Успешная смена пароля",
+      "block": "Личный кабинет",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "POST /users/change-password с верным текущим и новым паролем.",
+      "expected": "HTTP 200.",
+      "actual": "{\"status\":200,\"body\":\"\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-08",
+      "name": "Старый пароль после смены отклонён",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Войти со старым паролем.",
+      "expected": "HTTP 400.",
+      "actual": "{\"status\":400,\"body\":\"Bad credentials\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-09",
+      "name": "Новый пароль после смены принят",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Войти с новым паролем.",
+      "expected": "HTTP 200.",
+      "actual": "{\"status\":200,\"body\":{\"accessToken\":\"[СКРЫТО]\",\"username\":\"lab16_dec11_1796993705667\",\"email\":\"lab16_dec11_1796993705667@example.test\"}}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-10",
+      "name": "Кабинет авторизованного пользователя",
+      "block": "Интерфейс",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /profile после регистрации.",
+      "expected": "Виден личный кабинет и собственный email.",
+      "actual": "KnowBase\nГлавная\nСтатьи\nОблако тегов\nЛичный кабинет\nКатегории\nBackend: 1.0.0\nFrontend: 1.0.0\nКоманда дополнение 16 (lab16_dec11_1796993705667)\nВыйти\nЛичный кабинет\nЛичные данные\nМои статьи\nДанные авторизации\nИстория активности\nЛогин\nlab16_dec11_1796993705667\nEmail\nlab16_dec11_1796993705667@example.test\nФИО\nКоманда дополнение 16\nРедактировать",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-10.png"
+    },
+    {
+      "id": "ADD16-11",
+      "name": "Смена email по ТЗ",
+      "block": "Личный кабинет",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Кабинет → Редактировать → найти возможность изменить Email.",
+      "expected": "Email можно изменить и сохранить (ТЗ, блок 5).",
+      "actual": "{\"disabledInputs\":[{\"value\":\"lab16_dec11_1796993705667\",\"disabled\":true},{\"value\":\"lab16_dec11_1796993705667@example.test\",\"disabled\":true}],\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nОблако тегов\\nЛичный кабинет\\nКатегории\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nКоманда дополнение 16 (lab16_dec11_1796993705667)\\nВыйти\\nЛичный кабинет\\nЛичные данные\\nМои статьи\\nДанные авторизации\\nИстория активности\\nЛогин:\\nEmail:\\nФИО:\\nСохранить\\nОтмена\"}",
+      "status": "Failed",
+      "bugId": "KB-PROFILE-01",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-11.png"
+    },
+    {
+      "id": "ADD16-12",
+      "name": "История выполненных действий",
+      "block": "Личный кабинет",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "После регистрации и смены пароля открыть История активности.",
+      "expected": "Показана история действий (ТЗ, блок 5).",
+      "actual": "KnowBase\nГлавная\nСтатьи\nОблако тегов\nЛичный кабинет\nКатегории\nBackend: 1.0.0\nFrontend: 1.0.0\nКоманда дополнение 16 (lab16_dec11_1796993705667)\nВыйти\nЛичный кабинет\nЛичные данные\nМои статьи\nДанные авторизации\nИстория активности\nИстория активности скоро появится",
+      "status": "Failed",
+      "bugId": "KB-PROFILE-02",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-12.png"
+    },
+    {
+      "id": "ADD16-13",
+      "name": "Экран собственной статьи",
+      "block": "Интерфейс",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть созданную статью /articles/84.",
+      "expected": "Виден заголовок и текст статьи.",
+      "actual": "KnowBase\nГлавная\nСтатьи\nОблако тегов\nЛичный кабинет\nКатегории\nBackend: 1.0.0\nFrontend: 1.0.0\nКоманда дополнение 16 (lab16_dec11_1796993705667)\nВыйти\n← К списку статей\nDEC16 Match A\nАвтор: Команда дополнение 16\nРедактировать\nУдалить\nDEC16 Контрольная категория 0\n#dec16-common\nDEC16 Match A учебная статья\nКомментарии\nПока нет комментариев\n0 / 2000\nОтправить",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-13.png"
+    },
+    {
+      "id": "ADD16-14",
+      "name": "Редактирование статьи через UI и сохранение",
+      "block": "Интерфейс",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Изменить заголовок и текст в /articles/84/edit; сохранить; обновить страницу.",
+      "expected": "HTTP 200, изменённый текст сохранён.",
+      "actual": "{\"http\":200,\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nОблако тегов\\nЛичный кабинет\\nКатегории\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nКоманда дополнение 16 (lab16_dec11_1796993705667)\\nВыйти\\n← К списку статей\\nDEC16 Match A edited\\nАвтор: Команда дополнение 16\\nРедактировать\\nУдалить\\nDEC16 Контрольная категория 0\\n#dec16-common\\nDEC16 обновлённый текст через интерфейс\\nКомментарии\\nПока нет комментариев\\n0 / 2000\\nОтправить\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-14.png"
+    },
+    {
+      "id": "ADD16-15",
+      "name": "Жалоба на чужой комментарий",
+      "block": "Статьи и комментарии API",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть статью с комментарием второго User; найти действие Пожаловаться.",
+      "expected": "Можно отправить жалобу на чужой комментарий (ТЗ, блок 4).",
+      "actual": "KnowBase\nГлавная\nСтатьи\nОблако тегов\nЛичный кабинет\nКатегории\nBackend: 1.0.0\nFrontend: 1.0.0\nКоманда дополнение 16 (lab16_dec11_1796993705667)\nВыйти\n← К списку статей\nDEC16 Match A edited\nАвтор: Команда дополнение 16\nРедактировать\nУдалить\nDEC16 Контрольная категория 0\n#dec16-common\nDEC16 обновлённый текст через интерфейс\nКомментарии\nВторой учебный User (lab16_dec11_1796993705667_b)\nтолько что\nDEC16 комментарий другого пользователя\n0 / 2000\nОтправить",
+      "status": "Failed",
+      "bugId": "KB-COMMENT-01",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-15.png"
+    },
+    {
+      "id": "ADD16-16",
+      "name": "Фильтр по категории",
+      "block": "Поиск и теги",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /articles?category=44 на трёх контрольных статьях.",
+      "expected": "Показаны только статьи, удовлетворяющие всем выбранным условиям.",
+      "actual": "{\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nОблако тегов\\nЛичный кабинет\\nКатегории\\nDEC16 Контрольная категория 0\\nDEC16 Контрольная категория 1\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nКоманда дополнение 16 (lab16_dec11_1796993705667)\\nВыйти\\nРезультаты поиска\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Other\\nDEC16 Other учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-other\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Other\\nDEC16 Other учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-other\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Other\\nDEC16 Other учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-other\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Other\\nDEC16 Other учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-other\\nЧитать далее →\",\"expectedVisible\":[\"DEC16 Match A edited\",\"DEC16 Other\"],\"expectedAbsent\":[\"DEC16 Match B\"]}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-16.png"
+    },
+    {
+      "id": "ADD16-17",
+      "name": "Фильтр по тегу",
+      "block": "Поиск и теги",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /articles?keyword=dec16-common на трёх контрольных статьях.",
+      "expected": "Показаны только статьи, удовлетворяющие всем выбранным условиям.",
+      "actual": "{\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nОблако тегов\\nЛичный кабинет\\nКатегории\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nКоманда дополнение 16 (lab16_dec11_1796993705667)\\nВыйти\\nРезультаты поиска\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match B\\nDEC16 Match B учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 1\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match B\\nDEC16 Match B учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 1\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match B\\nDEC16 Match B учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 1\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match B\\nDEC16 Match B учебная статья\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 1\\n#dec16-common\\nЧитать далее →\",\"expectedVisible\":[\"DEC16 Match A edited\",\"DEC16 Match B\"],\"expectedAbsent\":[\"DEC16 Other\"]}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-17.png"
+    },
+    {
+      "id": "ADD16-18",
+      "name": "Совместный фильтр категории и тега",
+      "block": "Поиск и теги",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /articles?category=44&keyword=dec16-common на трёх контрольных статьях.",
+      "expected": "Показаны только статьи, удовлетворяющие всем выбранным условиям.",
+      "actual": "{\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nОблако тегов\\nЛичный кабинет\\nКатегории\\nDEC16 Контрольная категория 0\\nDEC16 Контрольная категория 1\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nКоманда дополнение 16 (lab16_dec11_1796993705667)\\nВыйти\\nРезультаты поиска\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\",\"expectedVisible\":[\"DEC16 Match A edited\"],\"expectedAbsent\":[\"DEC16 Match B\",\"DEC16 Other\"]}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-18.png"
+    },
+    {
+      "id": "ADD16-19",
+      "name": "Совместный фильтр категории тега и текста",
+      "block": "Поиск и теги",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /articles?category=44&keyword=dec16-common&q=edited на трёх контрольных статьях.",
+      "expected": "Показаны только статьи, удовлетворяющие всем выбранным условиям.",
+      "actual": "{\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nОблако тегов\\nЛичный кабинет\\nКатегории\\nDEC16 Контрольная категория 0\\nDEC16 Контрольная категория 1\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nКоманда дополнение 16 (lab16_dec11_1796993705667)\\nВыйти\\nРезультаты поиска\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\\nDEC16 Match A edited\\nDEC16 обновлённый текст через интерфейс\\nАвтор: Команда дополнение 16\\nDEC16 Контрольная категория 0\\n#dec16-common\\nЧитать далее →\",\"expectedVisible\":[\"DEC16 Match A edited\"],\"expectedAbsent\":[\"DEC16 Match B\",\"DEC16 Other\"]}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-19.png"
+    },
+    {
+      "id": "ADD16-20",
+      "name": "Фильтры без подходящих статей",
+      "block": "Поиск и теги",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /articles?category=45&keyword=dec16-other на трёх контрольных статьях.",
+      "expected": "Показаны только статьи, удовлетворяющие всем выбранным условиям.",
+      "actual": "{\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nОблако тегов\\nЛичный кабинет\\nКатегории\\nDEC16 Контрольная категория 0\\nDEC16 Контрольная категория 1\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nКоманда дополнение 16 (lab16_dec11_1796993705667)\\nВыйти\\nРезультаты поиска\\nПо вашему запросу ничего не найдено\",\"expectedVisible\":[],\"expectedAbsent\":[\"DEC16 Match A edited\",\"DEC16 Match B\",\"DEC16 Other\"]}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-20.png"
+    },
+    {
+      "id": "ADD16-21",
+      "name": "Выход и защита кабинета",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Нажать Выйти и подтвердить; открыть /profile.",
+      "expected": "Кабинет недоступен, переход на /login.",
+      "actual": "{\"url\":\"https://127.0.0.1:5173/login\",\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nАвторизация\\nКатегории\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nАвторизация\\nEmail или логин:\\nПароль:\\nВойти\\nРегистрация\\nЗабыли пароль?\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-21.png"
+    },
+    {
+      "id": "ADD16-22",
+      "name": "Веб форма восстановления пароля",
+      "block": "Интерфейс",
+      "priority": "Medium",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Открыть /forgot-password, указать свой email, отправить.",
+      "expected": "HTTP 200 и нейтральное подтверждение.",
+      "actual": "{\"http\":200,\"text\":\"KnowBase\\nГлавная\\nСтатьи\\nАвторизация\\nКатегории\\nBackend: 1.0.0\\nFrontend: 1.0.0\\nВосстановление пароля\\nПроверьте почту\\nЕсли такой email зарегистрирован, на него отправлено письмо со ссылкой для восстановления пароля.\\nВернуться к авторизации\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-22.png"
+    },
+    {
+      "id": "ADD16-23",
+      "name": "Полный сброс по ссылке из учебного письма",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Получить штатное локальное письмо .eml; открыть ссылку восстановления на локальном UI с теми же email и токеном; задать новый пароль.",
+      "expected": "HTTP 200, переход на вход.",
+      "actual": "{\"http\":200,\"url\":\"https://127.0.0.1:5173/login\",\"mailReceived\":true}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026",
+      "evidence": "Дополнительные проверки/ADD16-23.png"
+    },
+    {
+      "id": "ADD16-24",
+      "name": "Пароль до восстановления больше не действует",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Войти с паролем, действовавшим до сброса.",
+      "expected": "HTTP 400.",
+      "actual": "{\"status\":400,\"body\":\"Bad credentials\"}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    },
+    {
+      "id": "ADD16-25",
+      "name": "Вход с восстановленным паролем",
+      "block": "Авторизация",
+      "priority": "High",
+      "precondition": "Локальный KnowBase 1.0.0; отдельные учебные данные дополнения от 11.12.2026.",
+      "steps": "Войти по email с новым паролем после полного сброса.",
+      "expected": "HTTP 200, выдан токен.",
+      "actual": "{\"status\":200,\"body\":{\"accessToken\":\"[СКРЫТО]\",\"username\":\"lab16_dec11_1796993705667\",\"email\":\"lab16_dec11_1796993705667@example.test\"}}",
+      "status": "Passed",
+      "bugId": "",
+      "date": "11.12.2026"
+    }
+  ],
+  "network": [
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "url": "https://127.0.0.1:5173/api/v1/users/register",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "url": "https://127.0.0.1:5173/api/v1/users/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84/comments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84/comments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/keyword",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/keyword",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84/comments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84/comments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84/comments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages/84/comments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/90",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/90",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/users/profile/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/pages?pageNumber=1&pageSize=100",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "https://127.0.0.1:5173/api/v1/users/logout",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "url": "https://127.0.0.1:5173/api/v1/users/recover-request",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/info/version",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "https://127.0.0.1:5173/api/v1/category",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "url": "https://127.0.0.1:5173/api/v1/users/recover-reset",
+      "status": 200
+    }
+  ],
+  "errors": []
+}
